@@ -258,6 +258,7 @@ PRODUCTS = [
     {
         "slug": "old-and-wise-tee",
         "name": "Old and Wise T-Shirt",
+        "seo_title": "Old and Wise T-Shirt, an Age of Wisdom Tee",
         "short": "Old and Wise",
         "collection": "reflective-faith",
         "etsy_id": "4610195179",
@@ -391,4 +392,22 @@ PRODUCTS = [
 REDIRECTS = [
     ("/shop/wisdom-faith-ai-tee/", "/shop/answer-to-one-tee/"),
     ("/shop/celebrities-reimagined/", "/shop/thoughtful-expression/"),
+    # Old Hugo/Shopify addresses that Google still crawls (Search Console 404 list, Dec 15 2026)
+    ("/collections/celebrities-reimagined/", "/shop/thoughtful-expression/"),
+    ("/tags/leetspeak/", "/shop/leetspeak-anonymous-tee/"),
+    ("/tags/retirement/", "/shop/old-and-wise-tee/"),
+    ("/tags/aging-humor/", "/shop/old-and-wise-tee/"),
+    ("/tags/fathers-day/", "/blog/funny-gifts-for-dad-dry-humor/"),
+    ("/tags/joke/", "/shop/understated-wit/"),
+    ("/tags/wit/", "/shop/understated-wit/"),
+    ("/tags/office/", "/shop/understated-wit/"),
+    ("/blog/best-fathers-day-gifts-sarcastic-dad/", "/blog/funny-gifts-for-dad-dry-humor/"),
+]
+# Catch-alls, written after the specific rules above
+WILDCARD_REDIRECTS = [
+    ("/tags/*", "/shop/"),
+    ("/products/*", "/shop/"),
+    ("/products", "/shop/"),
+    ("/collections/*", "/shop/"),
+    ("/collections", "/shop/"),
 ]

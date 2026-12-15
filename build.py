@@ -4,7 +4,7 @@ import html, json, re, shutil
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-from catalog import COLLECTIONS, PRODUCTS, REDIRECTS, ETSY, CC1717_PRICES
+from catalog import COLLECTIONS, PRODUCTS, REDIRECTS, WILDCARD_REDIRECTS, ETSY, CC1717_PRICES
 from posts import POSTS
 
 ROOT = Path(__file__).parent
@@ -12,7 +12,7 @@ SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = "https://wearwisdomwell.com"
 EMAIL = "info@OctogenarianEntrepreneur.com"
 SHOP = "https://www.etsy.com/shop/WearWisdomWell"
-TODAY = "2026-11-11"
+TODAY = "2026-12-15"
 GSV = "jnafY7VISnOXmhaeEXjdmL3bXL-lo9X2uV0H3y7feqE"
 META_PIXEL = """<!-- Meta Pixel Code -->
 <script>
@@ -168,7 +168,7 @@ def build_shop():
 <p class="lede">All {len(PRODUCTS)} designs. Each page shows the price, sizes and colors; the Buy button opens that exact shirt on our Etsy shop for secure checkout.</p>
 {sections}"""
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Shop WearWisdomWell",
-           "url": SITE + "/shop/", "hasPart": [{"@type": "Product", "name": p["name"], "url": f"{SITE}/shop/{p['slug']}/"} for p in PRODUCTS]}]
+           "url": SITE + "/shop/", "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"], "url": f"{SITE}/shop/{p['slug']}/"} for i, p in enumerate(PRODUCTS)]}}]
     page("/shop/", "Shop Subtle Statement Tees | WearWisdomWell",
          "Every WearWisdomWell design: quiet patriotism, understated wit, reflective faith and thoughtful expression. Prices from $22.99.",
          body, ld=ld, crumbs=[("Home", "/"), ("Shop", "/shop/")])
@@ -181,7 +181,7 @@ def build_collections():
 <p class="muted">Other collections: {others}</p>"""
         ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": c["name"], "description": c["intro"],
                "url": f"{SITE}/shop/{c['slug']}/",
-               "hasPart": [{"@type": "Product", "name": p["name"], "url": f"{SITE}/shop/{p['slug']}/"} for p in c["products"]]}]
+               "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"], "url": f"{SITE}/shop/{p['slug']}/"} for i, p in enumerate(c["products"])]}}]
         page(f"/shop/{c['slug']}/", f"{c['name']} Tees | WearWisdomWell", c["intro"][:155], body,
              og_image=c["products"][0]["slug"] + "-1.jpg", ld=ld,
              crumbs=[("Home", "/"), ("Shop", "/shop/"), (c["name"], f"/shop/{c['slug']}/")])
@@ -210,15 +210,17 @@ def build_products():
         quote = "" if p["body"][0][:18] == p["shirt_text"][:18] else f'<p class="shirt-text">“{E(p["shirt_text"])}”</p>'
         more = [x for x in c["products"] if x is not p][:3] or [x for x in PRODUCTS if x is not p][:3]
         body = f"""<article class="product">
-<div class="gallery">{img(p["slug"] + "-1.jpg", p["alts"][0], cls="main", lazy=False).replace("<img ", '<img id="main-photo" ', 1)}
-<div class="thumbs">{thumbs}</div></div>
-<div class="info">
+<div class="p-head">
 <h1>{E(p["name"]).replace("T-Shirt", "T&#8209;Shirt")}</h1>
 {quote}
 <p class="price">{price_line}</p>
 <a class="btn buy" href="{etsy(p)}" data-etsy="{p['etsy_id']}" data-name="{E(p['short'])}">See sizes &amp; buy on Etsy</a>
 <p class="small">Opens this shirt on our Etsy shop. Checkout, payment and Etsy Purchase Protection are handled by Etsy.</p>
 <p class="small">★★★★★ <strong>5.0 stars on Etsy</strong> — “Exceeded expectations.” Two shirts reach $35 and ship free in the US.</p>
+</div>
+<div class="gallery">{img(p["slug"] + "-1.jpg", p["alts"][0], cls="main", lazy=False).replace("<img ", '<img id="main-photo" ', 1)}
+<div class="thumbs">{thumbs}</div></div>
+<div class="info">
 {paras}
 <p class="close">{E(p["close"])}</p>
 <h2 class="h3">Details</h2>
@@ -243,7 +245,7 @@ def build_products():
                "image": [f"{SITE}/img/{p['slug']}-{i}.jpg" for i in (1, 2, 3)],
                "brand": {"@type": "Brand", "name": "WearWisdomWell"}, "category": "Apparel > T-Shirts",
                "color": ", ".join(p["colors"]), "url": f"{SITE}/shop/{p['slug']}/", "offers": offer}]
-        page(f"/shop/{p['slug']}/", f"{p['name']} | WearWisdomWell",
+        page(f"/shop/{p['slug']}/", f"{p.get('seo_title', p['name'])} | WearWisdomWell",
              f"{p['blurb']} {p['name'].replace(' T-Shirt', ' tee')}, from ${p['price_from']}. Printed to order; checkout on Etsy.",
              body, og_image=p["slug"] + "-1.jpg", ld=ld, og_type="product",
              crumbs=[("Home", "/"), ("Shop", "/shop/"), (c["name"], f"/shop/{c['slug']}/"), (p["short"], f"/shop/{p['slug']}/")])
@@ -251,8 +253,9 @@ def build_products():
 def expand(body):
     def prod(m):
         p = PROD[m.group(1)]
-        return (f'<a class="inline-prod" href="/shop/{p["slug"]}/">{img(p["slug"] + "-1.jpg", p["alts"][0])}'
-                f'<span><strong>{E(p["name"])}</strong><span class="muted">{price_label(p)} · {E(COLL[p["collection"]]["name"])}</span></span></a>')
+        return (f'<div class="inline-wrap"><a class="inline-prod" href="/shop/{p["slug"]}/">{img(p["slug"] + "-1.jpg", p["alts"][0])}'
+                f'<span><strong>{E(p["name"])}</strong><span class="muted">{price_label(p)} · {E(COLL[p["collection"]]["name"])}</span></span></a>'
+                f'<a class="btn buy-inline" href="{etsy(p)}" data-etsy="{p["etsy_id"]}" data-name="{E(p["short"])}">Buy on Etsy</a></div>')
     body = re.sub(r"\{p:([a-z0-9-]+)\}", prod, body)
     body = re.sub(r"\{c:([a-z0-9-]+)\}", lambda m: f'<a href="/shop/{m.group(1)}/">{E(COLL[m.group(1)]["name"])}</a>', body)
     return body
@@ -382,6 +385,7 @@ def build_meta(paths):
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     lines = [f"{a}  {b}  301" for a, b in REDIRECTS] + [f"{a.rstrip('/')}  {b}  301" for a, b in REDIRECTS]
+    lines += [f"{a}  {b}  301" for a, b in WILDCARD_REDIRECTS]
     (DIST / "_redirects").write_text("\n".join(lines) + "\n")
     (DIST / "_headers").write_text("/img/*\n  Cache-Control: public, max-age=2592000\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
 
