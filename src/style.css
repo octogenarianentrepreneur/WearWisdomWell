@@ -86,3 +86,23 @@ footer.site .small{opacity:.85}
 
 .inline-wrap{margin:18px 0 6px}.inline-wrap .inline-prod{margin:0 0 8px}
 .btn.buy-inline{padding:9px 18px;font-size:.95rem;margin:0 0 6px}
+
+/* Find his shirt */
+.finder .q{border:0;padding:0;margin:0 0 22px}
+.finder legend{font-family:"Playfair Display",Georgia,serif;font-weight:600;color:var(--navy);font-size:1.2rem;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-block;padding:11px 18px;border:2px solid var(--navy);border-radius:999px;color:var(--navy);background:var(--paper);font-weight:600;min-height:44px;box-sizing:border-box}
+.chip input:checked+span{background:var(--navy);color:var(--cream)}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.f-list{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:760px){.f-list{grid-template-columns:repeat(3,1fr)}}
+.f-card{background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.f-card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.f-body{padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.f-body .card-title{text-decoration:none;font-size:1.15rem}
+.f-body .btn{text-align:center;margin:6px 0 2px}
+.finder-note{margin-top:28px;padding:12px 16px;border-left:4px solid var(--gold);background:var(--paper)}
+@media(max-width:520px){header nav a{margin-left:12px;font-size:.95rem}}
+@media(max-width:759px){.f-card{flex-direction:row}.f-photo{flex:0 0 38%}.f-photo img{height:100%}.f-body{padding:10px 12px 12px;gap:4px}.f-body .card-title{font-size:1.05rem}.f-body .card-blurb{font-size:.9rem}.f-body .btn{padding:9px 12px}}

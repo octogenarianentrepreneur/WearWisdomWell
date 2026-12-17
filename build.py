@@ -6,13 +6,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 from catalog import COLLECTIONS, PRODUCTS, REDIRECTS, WILDCARD_REDIRECTS, ETSY, CC1717_PRICES
 from posts import POSTS
+import finder
 
 ROOT = Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = "https://wearwisdomwell.com"
 EMAIL = "info@OctogenarianEntrepreneur.com"
 SHOP = "https://www.etsy.com/shop/WearWisdomWell"
-TODAY = "2026-12-15"
+TODAY = "2026-12-16"
 GSV = "jnafY7VISnOXmhaeEXjdmL3bXL-lo9X2uV0H3y7feqE"
 META_PIXEL = """<!-- Meta Pixel Code -->
 <script>
@@ -83,12 +84,12 @@ def page(path, title, desc, body, *, og_image=None, ld=None, og_type="website", 
 <div class="ship-bar">Free US shipping on orders of $35 or more · 30-day size exchanges</div>
 <header class="site"><div class="wrap">
 <a class="logo" href="/"><span class="mark">W</span>WearWisdomWell</a>
-<nav aria-label="Main"><a href="/shop/">Shop</a><a href="/blog/">Journal</a><a href="/about/">About</a></nav>
+<nav aria-label="Main"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/blog/">Journal</a><a href="/about/">About</a></nav>
 </div></header>
 <main class="wrap">{crumb_html}{body}</main>
 <footer class="site"><div class="wrap">
 <p class="sig">Wit for those wise enough to wear it.</p>
-<nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/blog/">Journal</a><a href="/about/">About</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/contact/">Contact</a><a href="{SHOP}">Our Etsy shop</a></nav>
+<nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/blog/">Journal</a><a href="/about/">About</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/contact/">Contact</a><a href="{SHOP}">Our Etsy shop</a></nav>
 <p class="small">Family-owned. Shirts printed on demand by Printify; checkout and payment are handled securely by Etsy.</p>
 <p class="small">© 2026 WearWisdomWell — <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div></footer>
@@ -136,7 +137,8 @@ def build_home():
 <h1>Subtle graphic t-shirts for people who don't need to argue.</h1>
 <p class="lede">Understated graphic tees on faith, country and dry wit — set in quiet type on deep, washed cotton. For the one who'd rather be understood than seen.</p>
 <p class="order-by" style="background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:14px 0"><strong>Ordering now? It will most likely arrive after Christmas (US).</strong> Each shirt is printed to order. A late gift still says what it meant to say.</p>
-<p><a class="btn" href="/shop/">Browse the shirts</a> <a class="btn ghost" href="/blog/christmas-gifts-for-the-quiet-man/">Christmas gift guide</a></p>
+<p><a class="btn" href="/shop/">Browse the shirts</a> <a class="btn ghost" href="/find-his-shirt/">Find his shirt in three questions</a></p>
+<p class="small"><a href="/blog/christmas-gifts-for-the-quiet-man/">Read the Christmas gift guide</a></p>
 </section>
 <h2 class="section">Newest designs</h2>
 {grid(featured, lazy=False)}
@@ -277,6 +279,7 @@ def build_blog():
 <h1>{E(x["title"])}</h1>
 {img(x["image"], x["title"], cls="post-hero", lazy=False)}
 {expand(x["body"])}
+{FINDER_NOTE if "gift" in x["slug"] else ""}
 </article>
 <h2 class="section">Keep reading</h2><div class="teasers">{"".join(post_teaser(o) for o in POSTS if o is not x)[:99999]}</div>"""
         ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": x["title"], "description": x["desc"],
@@ -345,6 +348,83 @@ def build_info():
 <p><a class="btn" href="/shop/">Browse the shop</a></p>
 {grid(PRODUCTS[:4])}""")
 
+
+FINDER_NOTE = '<p class="finder-note">Still deciding? <a href="/find-his-shirt/">Find his shirt in three questions.</a></p>'
+
+def build_finder():
+    used = {s for h in finder.MATCH.values() for r in h.values() for s in r}
+    used |= {v for r in finder.WHO_RULES.values() for v in r.values()}
+    cards = {}
+    for slug in sorted(used):
+        p = PROD[slug]
+        cards[slug] = (f'<div class="f-card"><a class="f-photo" href="/shop/{slug}/">{img(slug + "-1.jpg", p["alts"][0])}</a>'
+                       f'<div class="f-body"><a class="card-title" href="/shop/{slug}/">{E(p["short"])}</a>'
+                       f'<span class="card-blurb">{E(p["blurb"])}</span><span class="card-price">{price_label(p)}</span>'
+                       f'<a class="btn buy-inline" href="{etsy(p)}" data-etsy="{p["etsy_id"]}" data-name="{E(p["short"])}">Buy on Etsy</a>'
+                       f'<a class="small" href="/shop/{slug}/">Sizes, colors and photos</a></div></div>')
+    def group(name, legend, opts):
+        btns = "".join(f'<label class="chip"><input type="radio" name="{name}" value="{k}"><span>{E(lab)}</span></label>' for k, lab, *_ in opts)
+        return f'<fieldset class="q"><legend>{legend}</legend><div class="chips">{btns}</div></fieldset>'
+    data = {"match": finder.MATCH, "rules": finder.WHO_RULES, "cards": cards,
+            "heads": {k: h for k, _, h in finder.WHO}}
+    body = f"""<article class="finder">
+<h1>Find his shirt</h1>
+<p class="lede">Three questions. Then three shirts that suit the man you have in mind.</p>
+<form id="finder" onsubmit="return false">
+{group("who", "1. Who is it for?", finder.WHO)}
+{group("holds", "2. What does he hold to?", finder.HOLDS)}
+{group("humor", "3. His kind of humor?", finder.HUMOR)}
+</form>
+<p id="f-hint" class="muted">Answer all three and his shirts appear here.</p>
+<section id="f-results" hidden aria-live="polite">
+<h2 id="f-head" class="section"></h2>
+<div id="f-list" class="f-list"></div>
+<p class="small">Two shirts reach $35 and ship free in the US. Every Buy button opens that exact shirt on our Etsy shop.</p>
+<p><a href="/find-his-shirt/" id="f-reset">Start over</a> · <a href="/shop/">See all {len(PRODUCTS)} shirts</a></p>
+</section>
+</article>
+<script>
+(function(){{
+const D={json.dumps(data, ensure_ascii=False)};
+const f=document.getElementById('finder'),res=document.getElementById('f-results'),hint=document.getElementById('f-hint');
+let last='';
+function pick(who,holds,humor){{
+  let out=D.match[holds][humor].slice();const r=D.rules[who]||{{}};
+  if(r.include&&!out.includes(r.include))out[2]=r.include;
+  if(r.first)out=[r.first].concat(out.filter(s=>s!==r.first)).slice(0,3);
+  return out;
+}}
+function val(n){{const x=f.querySelector('input[name='+n+']:checked');return x?x.value:'';}}
+function show(push){{
+  const who=val('who'),holds=val('holds'),humor=val('humor');
+  const q=new URLSearchParams();if(who)q.set('for',who);if(holds)q.set('holds',holds);if(humor)q.set('humor',humor);
+  history.replaceState(null,'',location.pathname+(q.toString()?'#'+q.toString():''));
+  if(!(who&&holds&&humor)){{res.hidden=true;hint.hidden=false;return;}}
+  const list=pick(who,holds,humor);
+  document.getElementById('f-head').textContent=D.heads[who];
+  document.getElementById('f-list').innerHTML=list.map(s=>D.cards[s]).join('');
+  res.hidden=false;hint.hidden=true;
+  const key=who+'|'+holds+'|'+humor;
+  if(key!==last){{last=key;if(window.gtag)gtag('event','finder_complete',{{finder_for:who,finder_holds:holds,finder_humor:humor,finder_first:list[0]}});
+    if(push)res.scrollIntoView({{behavior:'smooth',block:'start'}});}}
+}}
+const h=new URLSearchParams(location.hash.slice(1));
+[['who','for'],['holds','holds'],['humor','humor']].forEach(([n,k])=>{{const v=h.get(k);const x=v&&f.querySelector('input[name='+n+'][value="'+v.replace(/[^a-z]/g,'')+'"]');if(x)x.checked=true;}});
+const L=f.querySelectorAll('legend');
+function pron(){{const her=val('who')==='her';L[1].textContent=her?'2. What does she hold to?':'2. What does he hold to?';L[2].textContent=her?'3. Her kind of humor?':'3. His kind of humor?';}}
+f.addEventListener('change',()=>{{pron();show(true);}});
+document.getElementById('f-reset').addEventListener('click',e=>{{e.preventDefault();f.reset();last='';pron();show(false);window.scrollTo({{top:0,behavior:'smooth'}});}});
+window.addEventListener('pageshow',()=>{{pron();show(false);}});
+pron();show(false);
+}})();
+</script>"""
+    ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": "Find his shirt",
+           "url": SITE + "/find-his-shirt/",
+           "description": "Three questions about the man you're buying for, then three WearWisdomWell shirts that suit him."}]
+    page("/find-his-shirt/", "Find His Shirt: A Three-Question Gift Finder | WearWisdomWell",
+         "Buying for Dad, Grandpa, a husband or a friend? Answer three quick questions and see the three WearWisdomWell shirts that suit him.",
+         body, ld=ld, crumbs=[("Home", "/"), ("Find his shirt", "/find-his-shirt/")])
+
 # ---------------------------------------------------------------- assets
 def font(size, bold=False):
     for f in ["/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"]:
@@ -401,9 +481,9 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     build_assets()
-    build_home(); build_shop(); build_collections(); build_products(); build_blog(); build_info()
+    build_home(); build_shop(); build_collections(); build_products(); build_blog(); build_info(); build_finder()
     paths = (["/", "/shop/"] + [f"/shop/{c['slug']}/" for c in COLLECTIONS] + [f"/shop/{p['slug']}/" for p in PRODUCTS]
-             + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/about/", "/shipping-returns/", "/contact/"])
+             + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/find-his-shirt/", "/about/", "/shipping-returns/", "/contact/"])
     build_meta(paths)
     print(f"built {len(paths)} pages into {DIST}")
 
