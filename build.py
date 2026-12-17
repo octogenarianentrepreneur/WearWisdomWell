@@ -361,6 +361,13 @@ def build_assets():
     for f in (SRC / "img").glob("*.jpg"):
         shutil.copy(f, DIST / "img" / f.name)
     shutil.copy(SRC / "style.css", DIST / "style.css")
+    # Icons and share image are saved in src/static so every build (laptop or Netlify) is byte-identical
+    static = SRC / "static"
+    if (static / "og-default.jpg").exists():
+        for f in ["favicon.svg", "favicon-32.png", "apple-touch-icon.png"]:
+            shutil.copy(static / f, DIST / f)
+        shutil.copy(static / "og-default.jpg", DIST / "img" / "og-default.jpg")
+        return
     # favicon
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1C2A39"/>'
            '<text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#C2A85A">W</text></svg>')

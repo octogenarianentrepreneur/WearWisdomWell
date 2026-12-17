@@ -1,0 +1,8 @@
+# Netlify builds wearwisdomwell.com from this branch (live-site).
+# Anything pushed here goes live, so push here only after Wendell approves.
+[build]
+  command = "python3 build.py"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.13"
