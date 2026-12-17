@@ -13,7 +13,7 @@ SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = "https://wearwisdomwell.com"
 EMAIL = "info@OctogenarianEntrepreneur.com"
 SHOP = "https://www.etsy.com/shop/WearWisdomWell"
-TODAY = "2026-12-16"
+TODAY = "2026-12-17"
 GSV = "jnafY7VISnOXmhaeEXjdmL3bXL-lo9X2uV0H3y7feqE"
 META_PIXEL = """<!-- Meta Pixel Code -->
 <script>
@@ -351,6 +351,14 @@ def build_info():
 
 FINDER_NOTE = '<p class="finder-note">Still deciding? <a href="/find-his-shirt/">Find his shirt in three questions.</a></p>'
 
+# Same wording/style as the homepage Christmas note, plus the printable card.
+LATE_GIFT_NOTE = ('<p class="order-by" style="background:var(--paper);border:1px solid var(--line);'
+                  'border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:14px 0">'
+                  '<strong>Ordering now? It will most likely arrive after Christmas (US).</strong> '
+                  'Each shirt is printed to order. A late gift still says what it meant to say — '
+                  '<a href="/gift-on-its-way/">print a &ldquo;your gift is on its way&rdquo; card</a> '
+                  'to put in an envelope or stocking.</p>')
+
 def build_finder():
     used = {s for h in finder.MATCH.values() for r in h.values() for s in r}
     used |= {v for r in finder.WHO_RULES.values() for v in r.values()}
@@ -379,6 +387,7 @@ def build_finder():
 <section id="f-results" hidden aria-live="polite">
 <h2 id="f-head" class="section"></h2>
 <div id="f-list" class="f-list"></div>
+{LATE_GIFT_NOTE}
 <p class="small">Two shirts reach $35 and ship free in the US. Every Buy button opens that exact shirt on our Etsy shop.</p>
 <p><a href="/find-his-shirt/" id="f-reset">Start over</a> · <a href="/shop/">See all {len(PRODUCTS)} shirts</a></p>
 </section>
@@ -424,6 +433,35 @@ pron();show(false);
     page("/find-his-shirt/", "Find His Shirt: A Three-Question Gift Finder | WearWisdomWell",
          "Buying for Dad, Grandpa, a husband or a friend? Answer three quick questions and see the three WearWisdomWell shirts that suit him.",
          body, ld=ld, crumbs=[("Home", "/"), ("Find his shirt", "/find-his-shirt/")])
+
+def build_gift_card():
+    body = """
+<article class="gift-card-page">
+<h1>A gift is on its way</h1>
+<p class="lede">Ordering now? It will most likely arrive after Christmas (US). Print this card, fill in the names by hand, and put it in an envelope or stocking — a late gift still says what it meant to say.</p>
+<p class="no-print"><button class="btn" type="button" onclick="window.print()">Print the card</button></p>
+<div class="gift-card">
+<p class="gc-brand">WearWisdomWell</p>
+<p class="gc-title">A gift is on its way</p>
+<p>It won't be under the tree this morning — each shirt is made to order, and good things take a little longer.</p>
+<p>But one was chosen with you in mind, and it's coming.</p>
+<p class="gc-lines">For: <span class="gc-blank">&nbsp;</span><br>From: <span class="gc-blank">&nbsp;</span></p>
+<p class="gc-tagline">Wit for those wise enough to wear it.<br>wearwisdomwell.com</p>
+</div>
+</article>
+<style>
+.gift-card{max-width:34rem;margin:2rem auto;border:2px solid var(--navy);background:var(--paper);padding:3rem 2.5rem;text-align:center}
+.gc-brand{letter-spacing:.18em;text-transform:uppercase;font-size:.8rem;color:var(--gold-ink);margin:0 0 2rem}
+.gc-title{font-family:"Playfair Display",Georgia,serif;font-weight:600;color:var(--navy);font-size:2rem;line-height:1.2;margin:0 0 1.25rem}
+.gift-card p{font-size:1.1rem;line-height:1.6}
+.gc-lines{text-align:left;margin-top:2.5rem;line-height:2.4}
+.gc-blank{display:inline-block;border-bottom:1px solid var(--navy);width:65%}
+.gc-tagline{margin-top:2.5rem;font-style:italic;color:var(--muted)}
+@media print{.ship-bar,header.site,footer.site,.crumbs,.gift-card-page h1,.gift-card-page .lede,.no-print{display:none}body{background:#fff}.gift-card{margin:.5in auto}}
+</style>"""
+    page("/gift-on-its-way/", "A Gift Is on Its Way: Printable Card | WearWisdomWell",
+         "Shirt arriving after Christmas? Print a \u201cyour gift is on its way\u201d card to put in an envelope or stocking.",
+         body, crumbs=[("Home", "/"), ("Find his shirt", "/find-his-shirt/"), ("Gift card", "/gift-on-its-way/")])
 
 # ---------------------------------------------------------------- assets
 def font(size, bold=False):
@@ -481,9 +519,9 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     build_assets()
-    build_home(); build_shop(); build_collections(); build_products(); build_blog(); build_info(); build_finder()
+    build_home(); build_shop(); build_collections(); build_products(); build_blog(); build_info(); build_finder(); build_gift_card()
     paths = (["/", "/shop/"] + [f"/shop/{c['slug']}/" for c in COLLECTIONS] + [f"/shop/{p['slug']}/" for p in PRODUCTS]
-             + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/find-his-shirt/", "/about/", "/shipping-returns/", "/contact/"])
+             + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/find-his-shirt/", "/gift-on-its-way/", "/about/", "/shipping-returns/", "/contact/"])
     build_meta(paths)
     print(f"built {len(paths)} pages into {DIST}")
 
