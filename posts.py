@@ -32,7 +32,7 @@ POSTS = [
 {p:united-since-1776-tee}
 <p>Fifty states, one flag and the motto Out of Many, One. A keepsake from the year the country turned 250, for a man who remembers a good share of those years himself.</p>
 
-<h2>Sizing and timing for Christmas</h2>
+<h2>Sizing and timing</h2>
 <p>Most of these are printed on Comfort Colors 1717, a soft, relaxed cotton tee, in sizes S to 4XL. His usual size is the safe choice, and a wrong size can be exchanged within 30 days. Each shirt is made to order, so allow 3–5 business days before it ships and about a week in transit. Two shirts reach the $35 free-shipping line in the US: one for Grandpa, one for the son who's turning into him.</p>
 <p>For more ideas, see our <a href="/blog/christmas-gifts-for-the-quiet-man/">Christmas gifts for the quiet man</a> or browse {c:reflective-faith}.</p>
 <p class="sig">Wit for those wise enough to wear it.</p>
@@ -83,7 +83,7 @@ POSTS = [
 
 <h2>Sizing, timing and shipping</h2>
 <p><strong>Sizing.</strong> Comfort Colors runs roomy and relaxed. If he's between sizes, his usual size is the safe choice; the measurements are on each shirt's page. If it doesn't fit, it can be exchanged for another size within 30 days.</p>
-<p><strong>Timing.</strong> Each shirt is printed when you order it, so allow 3–5 business days before it ships, then about a week in transit with economy shipping. For Christmas, ordering by early December leaves comfortable room.</p>
+<p><strong>Timing.</strong> Each shirt is printed when you order it, so allow 3–5 business days before it ships, then about a week in transit with economy shipping. For a birthday, Father's Day or next Christmas, ordering about two weeks ahead leaves comfortable room.</p>
 <p><strong>Shipping.</strong> Orders of $35 or more ship free in the US, which is two shirts. One for him, one for the brother or friend who shares his outlook.</p>
 <p>Questions before you order? <a href="/contact/">Send us a message</a> — we usually reply within a day.</p>
 <p class="sig">Wit for those wise enough to wear it.</p>
@@ -141,7 +141,7 @@ POSTS = [
         "modified": "2026-11-11",
         "image": "americas-250th-anniversary-tee-1.jpg",
         "body": """
-<p>The United States turned 250 this year. The proper word for it is <em>Sestercentennial</em>, and it's a milestone no one alive will see again. Most of the fireworks are behind us now, but the year isn't over, and a 250th keepsake makes a fitting Christmas gift for anyone who cares about where the country came from.</p>
+<p>The United States turned 250 this year. The proper word for it is <em>Sestercentennial</em>, and it's a milestone no one alive will see again. The fireworks are behind us now, but a 250th keepsake still makes a fitting gift for anyone who cares about where the country came from.</p>
 
 <h2>Gifts that will still mean something in 2076</h2>
 <p>The best anniversary gifts are the ones that end up in a drawer of keepsakes rather than a donation bag. A few ideas that tend to last:</p>
@@ -163,7 +163,7 @@ POSTS = [
 <h2>Traditions worth keeping after the anniversary</h2>
 <p>Anniversaries are a good excuse to start something. Read the Declaration together on the Fourth. Visit a battlefield, a courthouse, or the oldest church in your county. Ask the oldest member of the family what the Bicentennial was like in 1976 — they'll remember, and you'll learn something.</p>
 
-<h2>Ordering for Christmas</h2>
+<h2>Ordering a gift</h2>
 <p>Each shirt is printed when you order it, so allow 3–5 business days before it ships and about a week in transit. Orders of $35 or more ship free in the US. See the full {c:quiet-patriotism} collection.</p>
 <p class="sig">Two hundred fifty years. Worth remembering.</p>
 """,

@@ -136,9 +136,9 @@ def build_home():
 <section class="hero">
 <h1>Subtle graphic t-shirts for people who don't need to argue.</h1>
 <p class="lede">Understated graphic tees on faith, country and dry wit — set in quiet type on deep, washed cotton. For the one who'd rather be understood than seen.</p>
-<p class="order-by" style="background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:14px 0"><strong>Ordering now? It will most likely arrive after Christmas (US).</strong> Each shirt is printed to order. A late gift still says what it meant to say.</p>
+<p class="order-by" style="background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:14px 0"><strong>A good gift doesn't need a holiday.</strong> Birthdays, anniversaries and plain Tuesdays count too. Each shirt is printed to order and ships in 3–5 business days.</p>
 <p><a class="btn" href="/shop/">Browse the shirts</a> <a class="btn ghost" href="/find-his-shirt/">Find his shirt in three questions</a></p>
-<p class="small"><a href="/blog/christmas-gifts-for-the-quiet-man/">Read the Christmas gift guide</a></p>
+<p class="small"><a href="/blog/gifts-for-grandpa-who-has-everything/">Gifts for the grandpa who has everything</a></p>
 </section>
 <h2 class="section">Newest designs</h2>
 {grid(featured, lazy=False)}
@@ -301,6 +301,8 @@ def build_info():
     page("/about/", "About WearWisdomWell | A Family-Owned Shop", "WearWisdomWell is a family-owned shop founded by an octogenarian entrepreneur. Subtle statements for people who don't need to argue.", f"""
 <h1>About WearWisdomWell</h1>
 <p class="lede">Some things don't need to be shouted.</p>
+<p><a class="btn" href="/find-his-shirt/">Find his shirt in three questions</a> <a class="btn ghost" href="/shop/">Browse all the shirts</a></p>
+{grid([PROD[s] for s in ["answer-to-one-tee", "old-and-wise-tee", "rosie-the-riveter-flag-tee"]], lazy=False)}
 <p>WearWisdomWell makes thoughtful apparel for people who've lived long enough to have formed opinions — and are done explaining them. Our designs speak quietly, for those who prefer conviction over confrontation.</p>
 <p>The shop was founded by an octogenarian entrepreneur, out of decades of lived experience in farming, finance, real estate and a great deal of practical problem-solving. It's family-owned and run the way that background would suggest: plainly, carefully, and with an eye on the details.</p>
 <h2>What we make</h2>
@@ -321,7 +323,7 @@ def build_info():
 <li><strong>Transit.</strong> US economy shipping usually takes about a week (4–8 business days). Faster standard shipping is offered at checkout.</li>
 <li><strong>Cost.</strong> US economy shipping starts at $3.99 for the first shirt, with a smaller charge for each additional shirt. <strong>Orders of $35 or more ship free in the US.</strong></li>
 <li><strong>Tracking.</strong> Etsy emails tracking as soon as your order ships. International shipping is available; Etsy shows the cost at checkout.</li>
-<li><strong>Gifts.</strong> For Christmas, ordering by early December leaves comfortable room.</li>
+<li><strong>Gifts.</strong> For a birthday or holiday, ordering about two weeks ahead leaves comfortable room.</li>
 </ul>
 <h2>Exchanges and our make-it-right promise</h2>
 <p><strong>Size exchanges within 30 days.</strong> If the size isn't right, message us through Etsy within 30 days of delivery and we'll exchange it for another size. Because each shirt is printed for you, we offer exchanges rather than refunds for change of mind; the buyer covers return shipping, and the shirt should come back unworn and in its original condition.</p>
@@ -351,13 +353,13 @@ def build_info():
 
 FINDER_NOTE = '<p class="finder-note">Still deciding? <a href="/find-his-shirt/">Find his shirt in three questions.</a></p>'
 
-# Same wording/style as the homepage Christmas note, plus the printable card.
+# Same style as the homepage gift note, plus the printable card.
 LATE_GIFT_NOTE = ('<p class="order-by" style="background:var(--paper);border:1px solid var(--line);'
                   'border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:14px 0">'
-                  '<strong>Ordering now? It will most likely arrive after Christmas (US).</strong> '
-                  'Each shirt is printed to order. A late gift still says what it meant to say — '
+                  '<strong>Is the day close?</strong> '
+                  'Each shirt is printed to order, so allow about two weeks in the US. A late gift still says what it meant to say — '
                   '<a href="/gift-on-its-way/">print a &ldquo;your gift is on its way&rdquo; card</a> '
-                  'to put in an envelope or stocking.</p>')
+                  'to put in an envelope or card.</p>')
 
 def build_finder():
     used = {s for h in finder.MATCH.values() for r in h.values() for s in r}
@@ -438,12 +440,12 @@ def build_gift_card():
     body = """
 <article class="gift-card-page">
 <h1>A gift is on its way</h1>
-<p class="lede">Ordering now? It will most likely arrive after Christmas (US). Print this card, fill in the names by hand, and put it in an envelope or stocking — a late gift still says what it meant to say.</p>
+<p class="lede">Shirt arriving after the day? Print this card, fill in the names by hand, and put it in an envelope or card — a late gift still says what it meant to say.</p>
 <p class="no-print"><button class="btn" type="button" onclick="window.print()">Print the card</button></p>
 <div class="gift-card">
 <p class="gc-brand">WearWisdomWell</p>
 <p class="gc-title">A gift is on its way</p>
-<p>It won't be under the tree this morning — each shirt is made to order, and good things take a little longer.</p>
+<p>It isn't here yet — each shirt is made to order, and good things take a little longer.</p>
 <p>But one was chosen with you in mind, and it's coming.</p>
 <p class="gc-lines">For: <span class="gc-blank">&nbsp;</span><br>From: <span class="gc-blank">&nbsp;</span></p>
 <p class="gc-tagline">Wit for those wise enough to wear it.<br>wearwisdomwell.com</p>
@@ -460,7 +462,7 @@ def build_gift_card():
 @media print{.ship-bar,header.site,footer.site,.crumbs,.gift-card-page h1,.gift-card-page .lede,.no-print{display:none}body{background:#fff}.gift-card{margin:.5in auto}}
 </style>"""
     page("/gift-on-its-way/", "A Gift Is on Its Way: Printable Card | WearWisdomWell",
-         "Shirt arriving after Christmas? Print a \u201cyour gift is on its way\u201d card to put in an envelope or stocking.",
+         "Shirt arriving after the day? Print a \u201cyour gift is on its way\u201d card to put in an envelope or birthday card.",
          body, crumbs=[("Home", "/"), ("Find his shirt", "/find-his-shirt/"), ("Gift card", "/gift-on-its-way/")])
 
 # ---------------------------------------------------------------- assets
