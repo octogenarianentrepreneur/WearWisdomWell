@@ -184,7 +184,7 @@ def build_collections():
         ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": c["name"], "description": c["intro"],
                "url": f"{SITE}/shop/{c['slug']}/",
                "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"], "url": f"{SITE}/shop/{p['slug']}/"} for i, p in enumerate(c["products"])]}}]
-        page(f"/shop/{c['slug']}/", f"{c['name']} Tees | WearWisdomWell", c["intro"][:155], body,
+        page(f"/shop/{c['slug']}/", c.get("title", f"{c['name']} Tees | WearWisdomWell"), c.get("meta", c["intro"][:155]), body,
              og_image=c["products"][0]["slug"] + "-1.jpg", ld=ld,
              crumbs=[("Home", "/"), ("Shop", "/shop/"), (c["name"], f"/shop/{c['slug']}/")])
 

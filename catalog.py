@@ -21,8 +21,12 @@ COLLECTIONS = [
         "slug": "understated-wit",
         "name": "Understated Wit",
         "short": "Dry humor for handymen, coworkers and engineers.",
-        "intro": ("The joke you only get on the second look. Clever without being loud, "
-                  "and never at anyone's expense but our own."),
+        "title": "Understated Wit T-Shirts, and Where to Buy Them | WearWisdomWell",
+        "meta": ("Understated wit, and where to buy it: the joke you only get on the second "
+                 "look. Clever without being loud, and never at anyone's expense but our own."),
+        "intro": ("Understated wit, and where to buy it: the joke you only get on the second "
+                  "look. Clever without being loud, and never at anyone's expense but our own. "
+                  "Every shirt opens on our Etsy shop, printed to order."),
     },
     {
         "slug": "reflective-faith",
