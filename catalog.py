@@ -13,9 +13,14 @@ COLLECTIONS = [
         "slug": "quiet-patriotism",
         "name": "Quiet Patriotism",
         "short": "1776, liberty and America's 250th, worn without argument.",
-        "intro": ("Love of country that doesn't need to raise its voice. A date, a flag, "
+        "title": "Quiet Patriotism T-Shirts, and Where to Buy Them | WearWisdomWell",
+        "meta": ("Quiet patriotism, and where to buy it: shirts for the quiet patriot. "
+                 "Love of country that doesn't need to raise its voice."),
+        "intro": ("Quiet patriotism, and where to buy it: shirts for the quiet patriot. "
+                  "Love of country that doesn't need to raise its voice. A date, a flag, "
                   "a line from the founding — enough for anyone paying attention, and "
-                  "nothing for anyone looking for a fight."),
+                  "nothing for anyone looking for a fight. "
+                  "Every shirt opens on our Etsy shop, printed to order."),
     },
     {
         "slug": "understated-wit",
@@ -32,8 +37,13 @@ COLLECTIONS = [
         "slug": "reflective-faith",
         "name": "Reflective Faith",
         "short": "Quiet convictions, no sermon.",
-        "intro": ("Faith worn the way it's lived: steadily, with gratitude, and without "
-                  "pointing it at anyone. Fit for church and the hardware store alike."),
+        "title": "Reflective Faith T-Shirts, and Where to Buy Them | WearWisdomWell",
+        "meta": ("Reflective faith, and where to buy it: faith worn the way it's lived, "
+                 "steadily, with gratitude, and without pointing it at anyone."),
+        "intro": ("Reflective faith, and where to buy it: faith worn the way it's lived, "
+                  "steadily, with gratitude, and without pointing it at anyone. Fit for "
+                  "church and the hardware store alike. "
+                  "Every shirt opens on our Etsy shop, printed to order."),
     },
     {
         "slug": "thoughtful-expression",
