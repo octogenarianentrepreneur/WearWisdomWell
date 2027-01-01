@@ -8,6 +8,7 @@ from catalog import COLLECTIONS, PRODUCTS, REDIRECTS, WILDCARD_REDIRECTS, ETSY, 
 from posts import POSTS
 import finder
 from gifts import GIFT_PAGES, GIFT_HUB
+from faq import FAQ
 
 ROOT = Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
@@ -117,7 +118,7 @@ def page(path, title, desc, body, *, og_image=None, ld=None, og_type="website", 
 <main class="wrap">{crumb_html}{body}</main>
 <footer class="site"><div class="wrap">
 <p class="sig">Wit for those wise enough to wear it.</p>
-<nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/gifts/">Gift guides</a><a href="/blog/">Journal</a><a href="/about/">About</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/contact/">Contact</a><a href="{SHOP}">Our Etsy shop</a></nav>
+<nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/gifts/">Gift guides</a><a href="/blog/">Journal</a><a href="/about/">About</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/faq/">Questions</a><a href="/contact/">Contact</a><a href="{SHOP}">Our Etsy shop</a></nav>
 <p class="small">Family-owned. Shirts printed on demand by Printify; checkout and payment are handled securely by Etsy.</p>
 <p class="small">© 2026 WearWisdomWell — <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div></footer>
@@ -216,6 +217,17 @@ def build_collections():
              og_image=c["products"][0]["slug"] + "-1.jpg", ld=ld,
              crumbs=[("Home", "/"), ("Shop", "/shop/"), (c["name"], f"/shop/{c['slug']}/")])
 
+GILDAN5000_CHART = [  # Gildan 5000 Heavy Cotton, inches laid flat (Printify / SanMar spec sheets)
+    ("Width", ["18", "20", "22", "24", "26", "28", "30", "32"]),
+    ("Length", ["28", "29", "30", "31", "32", "33", "34", "35"]),
+]
+
+def gildan_table():
+    head = "".join(f"<th>{s}</th>" for s in ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"])
+    rows = "".join(f"<tr><th>{n}</th>" + "".join(f"<td>{v}</td>" for v in vals) + "</tr>" for n, vals in GILDAN5000_CHART)
+    return (f'<div class="table-scroll"><table class="sizes"><caption>Gildan 5000 Heavy Cotton (Be a Rosie), inches, laid flat</caption>'
+            f'<thead><tr><th></th>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
+
 def size_table():
     head = "".join(f"<th>{s}</th>" for s in ["S", "M", "L", "XL", "2XL", "3XL", "4XL"])
     rows = "".join(f"<tr><th>{n}</th>" + "".join(f"<td>{v}</td>" for v in vals) + "</tr>" for n, vals in SIZE_CHART)
@@ -261,6 +273,8 @@ def build_products():
 <li>Made to order: ships in 3–5 business days, then about a week in transit (US economy)</li>
 <li>Free US shipping on orders of $35 or more</li>
 <li>Wrong size? <a href="/shipping-returns/">Exchange it within 30 days</a>; damaged or misprinted, we'll make it right</li>
+<li>Can he try it first? No samples, since each shirt is printed to order; the size exchange is the safeguard. <a href="/gifts/what-size-shirt-for-grandpa/">How to choose his size</a></li>
+<li>Checkout and tracking are on Etsy: cards, PayPal, Apple Pay, Google Pay and more. <a href="/faq/#services">How paying works</a></li>
 </ul>
 {sizes}
 <p class="small">Questions before you order? <a href="/contact/?shirt={p['slug']}#ask">Ask about this shirt</a> — we usually reply within a day.</p>
@@ -357,6 +371,8 @@ def build_info():
 <h2>Exchanges and our make-it-right promise</h2>
 <p><strong>Size exchanges within 30 days.</strong> If the size isn't right, message us through Etsy within 30 days of delivery and we'll exchange it for another size. Because each shirt is printed for you, we offer exchanges rather than refunds for change of mind; the buyer covers return shipping, and the shirt should come back unworn and in its original condition.</p>
 <p><strong>Damaged or misprinted?</strong> <a href="/contact/">Message us</a> with a photo and we'll make it right at no cost to you. Eligible orders are also covered by <a href="https://www.etsy.com/purchase-protection">Etsy Purchase Protection</a>.</p>
+<h2>Can I try it first?</h2>
+<p>There are no trials or samples: each shirt is printed when you order it. The size exchange above is the safeguard, and the chart below (or our guide to <a href="/gifts/what-size-shirt-for-grandpa/">choosing his size</a>) helps you get it right the first time. More in <a href="/faq/">questions and answers</a>.</p>
 <h2>Sizing</h2>
 <p>Most of our shirts are Comfort Colors 1717, a relaxed fit:</p>
 {size_table()}
@@ -383,7 +399,7 @@ def build_contact():
 <li><strong>About an order you've placed:</strong> message us through <a href="{SHOP}">our Etsy shop</a>, so your order details come with it.</li>
 </ul>
 <h2 id="ask">Ask before you buy</h2>
-<p>Sizing, colors, a group gift, or whether it will arrive in time. Tell us which shirt, and we'll write back.</p>
+<p>Sizing, colors, a family or group order, or whether it will arrive in time. Tell us which shirt, and we'll write back by email.</p>
 <form class="ask" name="pre-purchase-question" method="POST" action="/contact/thanks/" data-netlify="true" netlify-honeypot="company">
 <input type="hidden" name="form-name" value="pre-purchase-question">
 <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
@@ -395,6 +411,7 @@ def build_contact():
 <p><label for="q-size">Size he wears</label><select id="q-size" name="size"><option value="">Not sure</option>{sizes}</select></p>
 <p><label for="q-date">Date you need it by</label><input id="q-date" type="date" name="date_needed"></p>
 </div>
+<p><label for="q-qty">How many shirts? <span class="req">(for group or family orders)</span></label><input id="q-qty" type="number" name="quantity" min="1" max="200" inputmode="numeric"></p>
 <div class="ask-row">
 <p><label for="q-name">Your name</label><input id="q-name" name="name" autocomplete="name"></p>
 <p><label for="q-email">Your email <span class="req">(required)</span></label><input id="q-email" type="email" name="email" autocomplete="email" required></p>
@@ -431,6 +448,9 @@ def build_gifts():
                 f'<a class="small" href="/shop/{slug}/">Photos and details</a></div></section>')
     paths = []
     for g in GIFT_PAGES:
+        if g["picks"] == "sizing":
+            paths.append(build_sizing_page(g))
+            continue
         if g["picks"] == "bigtall":
             big = [p for p in PRODUCTS if any(s in ("3XL", "4XL", "5XL") for s, _ in size_prices(p))]
             big.sort(key=lambda p: (not any(s == "5XL" for s, _ in size_prices(p)), p["price_from"]))
@@ -465,7 +485,7 @@ def build_gifts():
                           crumbs=[("Home", "/"), ("Gift guides", "/gifts/"), (g["title"], f"/gifts/{g['slug']}/")]))
     post = {x["slug"]: x for x in POSTS}
     guides = "".join(
-        f'<a class="teaser" href="/gifts/{g["slug"]}/">{img((g["picks"][0][0] if g["picks"] != "bigtall" else "united-since-1776-tee") + "-1.jpg", g["title"])}'
+        f'<a class="teaser" href="/gifts/{g["slug"]}/">{img(({"bigtall": "united-since-1776-tee", "sizing": "know-more-than-i-say-tee"}.get(g["picks"]) if isinstance(g["picks"], str) else g["picks"][0][0]) + "-1.jpg", g["title"])}'
         f'<span class="teaser-title">{E(g["title"])}</span><span class="small">{E(g["desc"])}</span></a>' for g in GIFT_PAGES)
     also = "".join(post_teaser(post[s]) for s in GIFT_HUB["also"] if s in post)
     body = f"""<h1>{E(GIFT_HUB["title"])}</h1><p class="lede">{E(GIFT_HUB["intro"])}</p>
@@ -475,6 +495,63 @@ def build_gifts():
     paths.insert(0, page("/gifts/", f"{GIFT_HUB['seo_title']} | WearWisdomWell", GIFT_HUB["desc"], body,
                          crumbs=[("Home", "/"), ("Gift guides", "/gifts/")]))
     return paths
+
+def build_sizing_page(g):
+    cc = [p for p in PRODUCTS if p["cc1717"]]
+    other = [p for p in PRODUCTS if not p["cc1717"]]
+    chart_for = lambda p: ("Gildan 5000 chart below" if p["slug"] == "rosie-the-riveter-flag-tee"
+                           else f'size chart is the last photo on <a href="{etsy(p)}">its Etsy listing</a>')
+    body = f"""<article class="post gift-guide">
+<h1>{E(g["title"])}</h1>
+<p class="lede">{E(g["intro"])}</p>
+<div class="facts"><p><strong>The short answer.</strong> Buy the size he already wears. If he's between sizes, choose the larger one for a relaxed fit,
+or his usual size for a trim one. {SHIP_FACTS}</p></div>
+<h2>Three ways to find his size without asking</h2>
+<ol class="specs">
+<li><strong>Read the tag.</strong> Check the size label on a t-shirt he wears often (laundry day is the easy moment).</li>
+<li><strong>Measure a shirt he likes.</strong> Lay it flat and measure straight across the chest, armpit to armpit. Then measure from the top of the shoulder to the hem. Compare both numbers with the chart for the shirt you're buying.</li>
+<li><strong>Ask someone who shops for him.</strong> His wife, a son or a daughter usually knows, and will keep the secret.</li>
+</ol>
+<h2>Comfort Colors 1717 (most of our shirts)</h2>
+<p>A relaxed, garment-dyed cotton tee. Used for {", ".join(E(p["short"]) for p in cc)}. Sizes S to 4XL; {price_words(cc[0])}.</p>
+{size_table()}
+<h2>Be a Rosie (Gildan 5000)</h2>
+<p>A classic-fit heavyweight cotton tee, sizes S to 5XL; {price_words(PROD["rosie-the-riveter-flag-tee"])}.</p>
+{gildan_table()}
+<h2>The other shirts</h2>
+<ul class="specs">{"".join(f'<li><a href="/shop/{p["slug"]}/">{E(p["name"])}</a>: sizes {E(p["sizes"])}; {price_words(p)}. The {chart_for(p)}.</li>' for p in other if p["slug"] != "rosie-the-riveter-flag-tee")}</ul>
+<h2>Older men and fit</h2>
+<p>Many men find their shirts fit differently than they did twenty years ago, and most prefer room through the middle. If his current shirts look snug, go one size up; the 3XL to 5XL sizes are listed on <a href="/gifts/big-and-tall-shirts-for-grandpa/">shirts for Grandpa in 3XL, 4XL and 5XL</a>.</p>
+<p>Can he try it first? There are no trials or samples, since each shirt is printed to order; the 30-day size exchange is the safeguard. More in our <a href="/faq/">questions and answers</a>.</p>
+{FINDER_NOTE}
+<p class="small">Still unsure? <a href="/contact/#ask">Ask before you buy</a> — we usually reply within a day.</p>
+<p class="sig">Wit for those wise enough to wear it.</p>
+</article>"""
+    faq = [("What size shirt should I buy grandpa?", "The size he already wears. Check the tag on a shirt he wears often, or measure one laid flat across the chest and compare it with the size chart."),
+           ("What if grandpa's shirt size is wrong?", "Exchange it for another size within 30 days of delivery."),
+           ("Can he try the shirt first?", "No trials or samples: each shirt is printed to order. The 30-day size exchange is the safeguard."),
+           ("What sizes are available?", "S to 4XL on most shirts, and S to 5XL on Be a Rosie, United Since 1776, America's 250th and God Whisperer.")]
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"],
+           "url": f"{SITE}/gifts/{g['slug']}/", "author": {"@type": "Organization", "name": "WearWisdomWell"}, "dateModified": TODAY},
+          {"@context": "https://schema.org", "@type": "FAQPage",
+           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+    return page(f"/gifts/{g['slug']}/", f"{g['seo_title']} | WearWisdomWell", g["desc"], body,
+                og_image="size-chart.jpg" if (SRC / "img" / "size-chart.jpg").exists() else None, ld=ld, og_type="article",
+                crumbs=[("Home", "/"), ("Gift guides", "/gifts/"), (g["title"], f"/gifts/{g['slug']}/")])
+
+def build_faq():
+    items = "".join(f'<section class="faq-item" id="{k}"><h2 class="h3">{E(q)}</h2><p>{a}</p></section>' for k, q, a in FAQ)
+    body = f"""<article class="post">
+<h1>Questions and answers</h1>
+<p class="lede">The plain answers to what buyers ask before ordering.</p>
+{items}
+<p class="small">Anything else? <a href="/contact/#ask">Ask before you buy</a> — we usually reply within a day.</p>
+</article>"""
+    ld = [{"@context": "https://schema.org", "@type": "FAQPage",
+           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for _, q, a in FAQ]}]
+    return page("/faq/", "Questions and Answers | WearWisdomWell",
+                "Can you try a shirt first, where do you pay, how does tracking work, and what if the size is wrong? Plain answers from WearWisdomWell.",
+                body, ld=ld, crumbs=[("Home", "/"), ("Questions", "/faq/")])
 
 FINDER_NOTE = '<p class="finder-note">Still deciding? <a href="/find-his-shirt/">Find his shirt in three questions.</a></p>'
 
@@ -657,6 +734,9 @@ STORE_FACTS = {
     "seller": "WearWisdomWell", "website": SITE + "/", "etsy_shop": SHOP, "contact_email": EMAIL,
     "ask_a_question": SITE + "/contact/#ask",
     "checkout": "All purchases are made on the WearWisdomWell Etsy shop (buy_url). Sign-in, payment and Purchase Protection are handled by Etsy.",
+    "payment": "On Etsy: credit and debit cards, PayPal, Apple Pay, Google Pay, Etsy gift cards, and Klarna pay-in-4 on eligible orders (Etsy shows what is available at checkout). Order tracking is emailed by Etsy.",
+    "trial": "No trials or samples; shirts are printed to order. Size exchanges within 30 days are the safeguard.",
+    "faq": SITE + "/faq/",
     "shipping_us": "From $3.99; free on orders of $35 or more.",
     "production_time": "Printed to order; ships in 3-5 business days, then about a week in US transit.",
     "exchanges": "Size exchanges within 30 days of delivery; damaged or misprinted shirts are replaced at no cost.",
@@ -691,6 +771,9 @@ def build_feed():
              f"- Shipping: {STORE_FACTS['shipping_us']} {STORE_FACTS['production_time']}",
              f"- Exchanges: {STORE_FACTS['exchanges']}",
              f"- Checkout: {STORE_FACTS['checkout']}",
+             f"- Payment and tracking: {STORE_FACTS['payment']}",
+             f"- Trying before buying: {STORE_FACTS['trial']}",
+             f"- Questions and answers: {SITE}/faq/",
              f"- Questions before buying: {STORE_FACTS['ask_a_question']} or {EMAIL}",
              f"- Machine-readable catalog: {SITE}/catalog.json (OpenAPI: {SITE}/.well-known/openapi.json)", "",
              "## Gift guides", f"- [Find his shirt, a three-question gift finder]({SITE}/find-his-shirt/)"]
@@ -706,7 +789,7 @@ def main():
     DIST.mkdir()
     build_assets()
     build_home(); build_shop(); build_collections(); build_products(); build_blog(); build_info(); build_finder(); build_gift_card()
-    gift_paths = build_gifts(); build_feed()
+    gift_paths = build_gifts() + [build_faq()]; build_feed()
     paths = (["/", "/shop/"] + [f"/shop/{c['slug']}/" for c in COLLECTIONS] + [f"/shop/{p['slug']}/" for p in PRODUCTS]
              + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/find-his-shirt/", "/gift-on-its-way/", "/about/", "/shipping-returns/", "/contact/"] + gift_paths)
     build_meta(paths)

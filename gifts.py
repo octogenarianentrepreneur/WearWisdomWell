@@ -50,6 +50,17 @@ GIFT_PAGES = [
     },
 ]
 
+GIFT_PAGES.append({
+    "slug": "what-size-shirt-for-grandpa",
+    "title": "What Size Shirt to Buy Grandpa as a Gift",
+    "seo_title": "What Size Shirt to Buy Grandpa as a Gift: A Plain Sizing Guide",
+    "desc": ("How to choose grandpa's t-shirt size without asking him: measure a shirt he already wears, compare it with the chart, "
+             "and exchange within 30 days if the guess is wrong. Sizes S to 5XL."),
+    "intro": ("You want it to be a surprise, so you can't ask him. The good news: a t-shirt size is easy to work out from a shirt "
+              "he already owns, and if the guess is off, the size can be exchanged within 30 days."),
+    "picks": "sizing",
+})
+
 GIFT_HUB = {
     "title": "Gift Guides",
     "seo_title": "Gift Guides: Shirts for Grandpa, Dad and the Quiet Man",
