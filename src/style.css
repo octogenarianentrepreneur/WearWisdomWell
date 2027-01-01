@@ -106,3 +106,22 @@ footer.site .small{opacity:.85}
 .finder-note{margin-top:28px;padding:12px 16px;border-left:4px solid var(--gold);background:var(--paper)}
 @media(max-width:520px){header nav a{margin-left:12px;font-size:.95rem}}
 @media(max-width:759px){.f-card{flex-direction:row}.f-photo{flex:0 0 38%}.f-photo img{height:100%}.f-body{padding:10px 12px 12px;gap:4px}.f-body .card-title{font-size:1.05rem}.f-body .card-blurb{font-size:.9rem}.f-body .btn{padding:9px 12px}}
+/* gift guides */
+.gift-guide .facts{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:18px 0}
+.gift-guide .facts p{margin:0}
+.gift-pick{display:grid;grid-template-columns:160px 1fr;gap:18px;align-items:start;border-top:1px solid var(--line);padding:18px 0}
+.gift-pick img{border-radius:8px;aspect-ratio:1;object-fit:cover;width:100%}
+.gift-pick h2{margin-top:0}
+@media(max-width:560px){.gift-pick{grid-template-columns:1fr}.gift-pick .f-photo{max-width:240px}}
+/* pre-purchase question form */
+form.ask{max-width:640px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:12px 0 24px}
+form.ask label{display:block;font-weight:600;color:var(--navy);font-size:.95rem;margin-bottom:4px}
+form.ask .req{font-weight:400;color:var(--muted);font-size:.85rem}
+form.ask input:not([type=radio]),form.ask select,form.ask textarea{width:100%;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid #c9c2b1;border-radius:6px;background:#fff;color:var(--ink)}
+form.ask fieldset{border:0;padding:0;margin:8px 0 12px}
+form.ask legend{font-weight:600;color:var(--navy);font-size:.95rem;margin-bottom:6px}
+form.ask label.opt{font-weight:400;color:var(--ink);display:flex;gap:8px;align-items:center;margin:4px 0}
+.ask-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.ask-row{grid-template-columns:1fr}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form.ask button{font:inherit;font-weight:600;cursor:pointer}

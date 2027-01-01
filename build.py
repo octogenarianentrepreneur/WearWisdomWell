@@ -7,13 +7,14 @@ from PIL import Image, ImageDraw, ImageFont
 from catalog import COLLECTIONS, PRODUCTS, REDIRECTS, WILDCARD_REDIRECTS, ETSY, CC1717_PRICES
 from posts import POSTS
 import finder
+from gifts import GIFT_PAGES, GIFT_HUB
 
 ROOT = Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = "https://wearwisdomwell.com"
 EMAIL = "info@OctogenarianEntrepreneur.com"
 SHOP = "https://www.etsy.com/shop/WearWisdomWell"
-TODAY = "2026-12-17"
+TODAY = "2026-12-31"
 GSV = "jnafY7VISnOXmhaeEXjdmL3bXL-lo9X2uV0H3y7feqE"
 META_PIXEL = """<!-- Meta Pixel Code -->
 <script>
@@ -38,6 +39,33 @@ COLL = {c["slug"]: c for c in COLLECTIONS}
 PROD = {p["slug"]: p for p in PRODUCTS}
 for c in COLLECTIONS:
     c["products"] = [p for p in PRODUCTS if p["collection"] == c["slug"]]
+
+# Price for every size, read from the live Etsy listings on Dec 31, 2026. Update with any Etsy price change.
+PRICE_TIERS = {
+    "cc1717": [("S", 26.99), ("M", 26.99), ("L", 26.99), ("XL", 26.99), ("2XL", 29.99), ("3XL", 33.99), ("4XL", 37.99)],
+    "gildan": [("S", 22.99), ("M", 22.99), ("L", 22.99), ("XL", 22.99), ("2XL", 25.99), ("3XL", 27.99), ("4XL", 28.99), ("5XL", 28.99)],
+    "duct":   [("S", 25.99), ("M", 25.99), ("L", 25.99), ("XL", 25.99), ("2XL", 29.99)],
+}
+def size_prices(p):
+    if p["cc1717"]:
+        return PRICE_TIERS["cc1717"]
+    return PRICE_TIERS["duct"] if p["slug"].startswith("duct-tape") else PRICE_TIERS["gildan"]
+
+def price_words(p):
+    """Plain-text price per size, e.g. 'S–XL $26.99, 2XL $29.99, 3XL $33.99, 4XL $37.99'."""
+    out, tiers = [], size_prices(p)
+    i = 0
+    while i < len(tiers):
+        j = i
+        while j + 1 < len(tiers) and tiers[j + 1][1] == tiers[i][1]:
+            j += 1
+        out.append((tiers[i][0] if i == j else f"{tiers[i][0]}–{tiers[j][0]}") + f" ${tiers[i][1]:.2f}")
+        i = j + 1
+    return ", ".join(out)
+
+SHIP_FACTS = ("US shipping starts at $3.99 and is free on orders of $35 or more (two shirts). Each shirt is printed to order: "
+              "allow 3–5 business days before it ships, then about a week in transit. Wrong size? Exchange it within 30 days of delivery. "
+              "Checkout and payment are on our Etsy shop, with Etsy Purchase Protection.")
 
 SIZE_CHART = [  # Comfort Colors 1717, inches (from the Printify size chart)
     ("Width", ["18.3", "20.3", "22.0", "24.0", "26.0", "27.8", "29.8"]),
@@ -84,12 +112,12 @@ def page(path, title, desc, body, *, og_image=None, ld=None, og_type="website", 
 <div class="ship-bar">Free US shipping on orders of $35 or more · 30-day size exchanges</div>
 <header class="site"><div class="wrap">
 <a class="logo" href="/"><span class="mark">W</span>WearWisdomWell</a>
-<nav aria-label="Main"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/blog/">Journal</a><a href="/about/">About</a></nav>
+<nav aria-label="Main"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/gifts/">Gift guides</a><a href="/blog/">Journal</a><a href="/about/">About</a></nav>
 </div></header>
 <main class="wrap">{crumb_html}{body}</main>
 <footer class="site"><div class="wrap">
 <p class="sig">Wit for those wise enough to wear it.</p>
-<nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/blog/">Journal</a><a href="/about/">About</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/contact/">Contact</a><a href="{SHOP}">Our Etsy shop</a></nav>
+<nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/find-his-shirt/">Find his shirt</a><a href="/gifts/">Gift guides</a><a href="/blog/">Journal</a><a href="/about/">About</a><a href="/shipping-returns/">Shipping &amp; Returns</a><a href="/contact/">Contact</a><a href="{SHOP}">Our Etsy shop</a></nav>
 <p class="small">Family-owned. Shirts printed on demand by Printify; checkout and payment are handled securely by Etsy.</p>
 <p class="small">© 2026 WearWisdomWell — <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div></footer>
@@ -138,7 +166,7 @@ def build_home():
 <p class="lede">Understated graphic tees on faith, country and dry wit — set in quiet type on deep, washed cotton. For the one who'd rather be understood than seen.</p>
 <p class="order-by" style="background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;margin:14px 0"><strong>A good gift doesn't need a holiday.</strong> Birthdays, anniversaries and plain Tuesdays count too. Each shirt is printed to order and ships in 3–5 business days.</p>
 <p><a class="btn" href="/shop/">Browse the shirts</a> <a class="btn ghost" href="/find-his-shirt/">Find his shirt in three questions</a></p>
-<p class="small"><a href="/blog/gifts-for-grandpa-who-has-everything/">Gifts for the grandpa who has everything</a></p>
+<p class="small">Gift guides: <a href="/gifts/funny-shirts-for-grandpa/">Funny shirts for Grandpa</a> · <a href="/gifts/faith-and-patriotic-shirts-for-grandpa/">Faith and patriotic shirts for Grandpa</a> · <a href="/gifts/big-and-tall-shirts-for-grandpa/">Grandpa in 3XL–5XL</a> · <a href="/blog/gifts-for-grandpa-who-has-everything/">The grandpa who has everything</a></p>
 </section>
 <h2 class="section">Newest designs</h2>
 {grid(featured, lazy=False)}
@@ -228,13 +256,14 @@ def build_products():
 <h2 class="h3">Details</h2>
 <ul class="specs">
 <li>{E(p["build"])}</li>
+<li>Price by size: {price_words(p)}</li>
 <li>Colors: {E(", ".join(p["colors"]))}</li>
 <li>Made to order: ships in 3–5 business days, then about a week in transit (US economy)</li>
 <li>Free US shipping on orders of $35 or more</li>
 <li>Wrong size? <a href="/shipping-returns/">Exchange it within 30 days</a>; damaged or misprinted, we'll make it right</li>
 </ul>
 {sizes}
-<p class="small">Questions before you order? <a href="/contact/">Send a message</a> — we usually reply within a day.</p>
+<p class="small">Questions before you order? <a href="/contact/?shirt={p['slug']}#ask">Ask about this shirt</a> — we usually reply within a day.</p>
 </div></article>
 <h2 class="section">More from {E(c["name"])}</h2>
 {grid(more)}"""
@@ -334,15 +363,7 @@ def build_info():
 <p>Not sure? Lay a shirt he already likes flat and measure across the chest, armpit to armpit, then compare.</p>""",
          crumbs=[("Home", "/"), ("Shipping & Returns", "/shipping-returns/")])
 
-    page("/contact/", "Contact | WearWisdomWell", "Questions about a shirt, sizing or an order? Contact WearWisdomWell; we usually reply within a day.", f"""
-<h1>Contact</h1>
-<p class="lede">Questions before you order? We usually reply within a day.</p>
-<ul class="specs">
-<li><strong>Email:</strong> <a href="mailto:{EMAIL}">{EMAIL}</a></li>
-<li><strong>About an order:</strong> message us through <a href="{SHOP}">our Etsy shop</a>, so your order details come with it.</li>
-</ul>
-<p>We're glad to help with sizing, colors, gift timing, or anything that arrived not quite right.</p>""",
-         crumbs=[("Home", "/"), ("Contact", "/contact/")])
+    build_contact()
 
     page("/404.html", "Page not found | WearWisdomWell", "That page isn't here.", f"""
 <h1>That page isn't here.</h1>
@@ -350,6 +371,117 @@ def build_info():
 <p><a class="btn" href="/shop/">Browse the shop</a></p>
 {grid(PRODUCTS[:4])}""")
 
+
+def build_contact():
+    opts = "".join(f'<option value="{p["slug"]}">{E(p["short"])}</option>' for p in PRODUCTS)
+    sizes = "".join(f"<option>{x}</option>" for x in ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"])
+    body = f"""
+<h1>Contact</h1>
+<p class="lede">Questions before you order? We usually reply within a day.</p>
+<ul class="specs">
+<li><strong>Email:</strong> <a href="mailto:{EMAIL}">{EMAIL}</a></li>
+<li><strong>About an order you've placed:</strong> message us through <a href="{SHOP}">our Etsy shop</a>, so your order details come with it.</li>
+</ul>
+<h2 id="ask">Ask before you buy</h2>
+<p>Sizing, colors, a group gift, or whether it will arrive in time. Tell us which shirt, and we'll write back.</p>
+<form class="ask" name="pre-purchase-question" method="POST" action="/contact/thanks/" data-netlify="true" netlify-honeypot="company">
+<input type="hidden" name="form-name" value="pre-purchase-question">
+<p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<p><label for="q-shirt">Which shirt? <span class="req">(required)</span></label>
+<select id="q-shirt" name="shirt" required><option value="">Choose a shirt</option>{opts}<option value="not-sure">Not sure yet</option></select></p>
+<p><label for="q-question">Your question <span class="req">(required)</span></label>
+<textarea id="q-question" name="question" rows="4" required minlength="10"></textarea></p>
+<div class="ask-row">
+<p><label for="q-size">Size he wears</label><select id="q-size" name="size"><option value="">Not sure</option>{sizes}</select></p>
+<p><label for="q-date">Date you need it by</label><input id="q-date" type="date" name="date_needed"></p>
+</div>
+<div class="ask-row">
+<p><label for="q-name">Your name</label><input id="q-name" name="name" autocomplete="name"></p>
+<p><label for="q-email">Your email <span class="req">(required)</span></label><input id="q-email" type="email" name="email" autocomplete="email" required></p>
+</div>
+<fieldset class="q"><legend>How should we reply?</legend>
+<label class="opt"><input type="radio" name="reply" value="email" checked> By email, usually within a day</label>
+<label class="opt"><input type="radio" name="reply" value="call-weekday-morning"> A call, weekday mornings 9–11 a.m. Central</label>
+<label class="opt"><input type="radio" name="reply" value="call-weekday-afternoon"> A call, weekday afternoons 2–4 p.m. Central</label>
+</fieldset>
+<p id="q-phone-row" hidden><label for="q-phone">Phone number for the call</label><input id="q-phone" type="tel" name="phone" autocomplete="tel"></p>
+<p><button class="btn" type="submit">Send the question</button></p>
+<p class="small">We use your details only to answer this question. Nothing is bought or reserved by sending it; orders are placed on Etsy.</p>
+</form>
+<script>
+(function(){{const f=document.querySelector('form.ask');const q=new URLSearchParams(location.search).get('shirt');
+if(q){{const o=f.querySelector('#q-shirt option[value="'+q.replace(/[^a-z0-9-]/g,'')+'"]');if(o)o.selected=true;}}
+const row=document.getElementById('q-phone-row'),ph=document.getElementById('q-phone');
+f.addEventListener('change',()=>{{const call=f.querySelector('input[name=reply]:checked').value!=='email';row.hidden=!call;ph.required=call;}});
+f.addEventListener('submit',()=>{{if(window.gtag)gtag('event','generate_lead',{{form:'pre-purchase-question',shirt:f.shirt.value,transport_type:'beacon'}});}});}})();
+</script>"""
+    ld = [{"@context": "https://schema.org", "@type": "ContactPage", "name": "Contact WearWisdomWell", "url": SITE + "/contact/",
+           "mainEntity": {"@type": "Organization", "name": "WearWisdomWell", "email": EMAIL,
+                          "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "email": EMAIL,
+                                           "availableLanguage": "English", "url": SITE + "/contact/#ask"}}}]
+    page("/contact/", "Contact | WearWisdomWell", "Questions about a shirt, sizing or gift timing? Ask WearWisdomWell before you buy; we usually reply within a day.",
+         body, ld=ld, crumbs=[("Home", "/"), ("Contact", "/contact/")])
+    page("/contact/thanks/", "Question received | WearWisdomWell", "Your question reached WearWisdomWell.", """
+<h1>Thank you. Your question is in.</h1>
+<p class="lede">We usually reply within a day, by email or at the call time you chose.</p>
+<p><a class="btn" href="/shop/">Back to the shirts</a> <a class="btn ghost" href="/gifts/">Gift guides</a></p>""",
+         crumbs=[("Home", "/"), ("Contact", "/contact/"), ("Thank you", "/contact/thanks/")])
+
+def build_gifts():
+    def pick_html(slug, why):
+        p = PROD[slug]
+        return (f'<section class="gift-pick"><a class="f-photo" href="/shop/{slug}/">{img(slug + "-1.jpg", p["alts"][0])}</a>'
+                f'<div><h2 class="h3"><a href="/shop/{slug}/">{E(p["name"])}</a></h2><p>{E(why)}</p>'
+                f'<p class="small"><strong>Price:</strong> {price_words(p)}. <strong>Sizes:</strong> {E(p["sizes"])}. '
+                f'<strong>Colors:</strong> {E(", ".join(p["colors"]))}.</p>'
+                f'<a class="btn buy-inline" href="{etsy(p)}" data-etsy="{p["etsy_id"]}" data-name="{E(p["short"])}">Buy on Etsy</a> '
+                f'<a class="small" href="/shop/{slug}/">Photos and details</a></div></section>')
+    paths = []
+    for g in GIFT_PAGES:
+        if g["picks"] == "bigtall":
+            big = [p for p in PRODUCTS if any(s in ("3XL", "4XL", "5XL") for s, _ in size_prices(p))]
+            big.sort(key=lambda p: (not any(s == "5XL" for s, _ in size_prices(p)), p["price_from"]))
+            picks = [(p["slug"], p["blurb"] + (" Comes up to 5XL; the Etsy listing shows which colors each size comes in." if any(s == "5XL" for s, _ in size_prices(p)) else " Comes up to 4XL."))
+                     for p in big]
+        else:
+            picks = g["picks"]
+        prods = [PROD[s] for s, _ in picks]
+        lo = min(p["price_from"] for p in prods)
+        body = f"""<article class="post gift-guide">
+<h1>{E(g["title"])}</h1>
+<p class="lede">{E(g["intro"])}</p>
+<div class="facts"><p><strong>The plain facts.</strong> {len(prods)} shirts, from ${lo}. {SHIP_FACTS}</p></div>
+{"".join(pick_html(s, w) for s, w in picks)}
+<h2>Sizing</h2>
+<p>Comfort Colors shirts run relaxed; if he's between sizes, his usual size is the safe choice. The full size chart is on our <a href="/shipping-returns/">Shipping &amp; Returns</a> page.</p>
+{FINDER_NOTE}
+<p class="small">Still unsure? <a href="/contact/#ask">Ask before you buy</a> — we usually reply within a day.</p>
+<p class="sig">Wit for those wise enough to wear it.</p>
+</article>"""
+        faq = [("How much do these shirts cost?", f"From ${lo} for sizes S–XL. Larger sizes cost more; each shirt above lists its price for every size."),
+               ("How much is shipping?", "US shipping starts at $3.99 and is free on orders of $35 or more."),
+               ("What if the size is wrong?", "Exchange it for another size within 30 days of delivery."),
+               ("How long does it take to arrive?", "Each shirt is printed to order: 3–5 business days to ship, then about a week in transit in the US."),
+               ("Where do I check out?", "On the WearWisdomWell Etsy shop. Each Buy button opens that exact shirt on Etsy.")]
+        ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": g["title"], "url": f"{SITE}/gifts/{g['slug']}/",
+               "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"], "url": f"{SITE}/shop/{p['slug']}/"} for i, p in enumerate(prods)]},
+              {"@context": "https://schema.org", "@type": "FAQPage",
+               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+        paths.append(page(f"/gifts/{g['slug']}/", f"{g['seo_title']} | WearWisdomWell", g["desc"], body,
+                          og_image=prods[0]["slug"] + "-1.jpg", ld=ld, og_type="article",
+                          crumbs=[("Home", "/"), ("Gift guides", "/gifts/"), (g["title"], f"/gifts/{g['slug']}/")]))
+    post = {x["slug"]: x for x in POSTS}
+    guides = "".join(
+        f'<a class="teaser" href="/gifts/{g["slug"]}/">{img((g["picks"][0][0] if g["picks"] != "bigtall" else "united-since-1776-tee") + "-1.jpg", g["title"])}'
+        f'<span class="teaser-title">{E(g["title"])}</span><span class="small">{E(g["desc"])}</span></a>' for g in GIFT_PAGES)
+    also = "".join(post_teaser(post[s]) for s in GIFT_HUB["also"] if s in post)
+    body = f"""<h1>{E(GIFT_HUB["title"])}</h1><p class="lede">{E(GIFT_HUB["intro"])}</p>
+<div class="teasers">{guides}</div>
+<p><a class="btn ghost" href="/find-his-shirt/">Or find his shirt in three questions</a></p>
+<h2 class="section">More gift ideas from the journal</h2><div class="teasers">{also}</div>"""
+    paths.insert(0, page("/gifts/", f"{GIFT_HUB['seo_title']} | WearWisdomWell", GIFT_HUB["desc"], body,
+                         crumbs=[("Home", "/"), ("Gift guides", "/gifts/")]))
+    return paths
 
 FINDER_NOTE = '<p class="finder-note">Still deciding? <a href="/find-his-shirt/">Find his shirt in three questions.</a></p>'
 
@@ -514,7 +646,66 @@ def build_meta(paths):
     lines = [f"{a}  {b}  301" for a, b in REDIRECTS] + [f"{a.rstrip('/')}  {b}  301" for a, b in REDIRECTS]
     lines += [f"{a}  {b}  301" for a, b in WILDCARD_REDIRECTS]
     (DIST / "_redirects").write_text("\n".join(lines) + "\n")
-    (DIST / "_headers").write_text("/img/*\n  Cache-Control: public, max-age=2592000\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
+    (DIST / "_headers").write_text("/img/*\n  Cache-Control: public, max-age=2592000\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+                                   "/catalog.json\n  Access-Control-Allow-Origin: *\n/catalog/*\n  Access-Control-Allow-Origin: *\n"
+                                   "/.well-known/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/json\n/openapi.json\n  Access-Control-Allow-Origin: *\n"
+                                   "/llms.txt\n  Content-Type: text/plain; charset=utf-8\n")
+
+def product_record(p):
+    c = COLL[p["collection"]]
+    return {"id": p["slug"], "name": p["name"], "short_name": p["short"], "collection": c["name"],
+            "summary": p["blurb"], "shirt_text": p["shirt_text"], "description": " ".join(p["body"]),
+            "url": f"{SITE}/shop/{p['slug']}/", "buy_url": etsy(p), "etsy_listing_id": p["etsy_id"],
+            "image": f"{SITE}/img/{p['slug']}-1.jpg", "currency": "USD", "price_from": float(p["price_from"]),
+            "prices_by_size": [{"size": s, "price": v} for s, v in size_prices(p)],
+            "sizes": p["sizes"], "colors": p["colors"], "garment": p["build"]}
+
+STORE_FACTS = {
+    "seller": "WearWisdomWell", "website": SITE + "/", "etsy_shop": SHOP, "contact_email": EMAIL,
+    "ask_a_question": SITE + "/contact/#ask",
+    "checkout": "All purchases are made on the WearWisdomWell Etsy shop (buy_url). Sign-in, payment and Purchase Protection are handled by Etsy.",
+    "shipping_us": "From $3.99; free on orders of $35 or more.",
+    "production_time": "Printed to order; ships in 3-5 business days, then about a week in US transit.",
+    "exchanges": "Size exchanges within 30 days of delivery; damaged or misprinted shirts are replaced at no cost.",
+    "prices_checked": "2026-12-31",
+}
+
+def build_feed():
+    (DIST / "catalog").mkdir(parents=True, exist_ok=True)
+    recs = [product_record(p) for p in PRODUCTS]
+    (DIST / "catalog.json").write_text(json.dumps({"store": STORE_FACTS, "products": recs}, ensure_ascii=False, indent=1))
+    for r in recs:
+        (DIST / "catalog" / f"{r['id']}.json").write_text(json.dumps({"store": STORE_FACTS, "product": r}, ensure_ascii=False, indent=1))
+    prod_schema = {"type": "object", "properties": {k: {"type": "string"} for k in ["id", "name", "short_name", "collection", "summary", "shirt_text", "description", "url", "buy_url", "etsy_listing_id", "image", "currency", "sizes", "garment"]}}
+    prod_schema["properties"].update({"price_from": {"type": "number"}, "colors": {"type": "array", "items": {"type": "string"}},
+                                      "prices_by_size": {"type": "array", "items": {"type": "object", "properties": {"size": {"type": "string"}, "price": {"type": "number"}}}}})
+    api = {"openapi": "3.1.0",
+           "info": {"title": "WearWisdomWell catalog", "version": "1.0",
+                    "description": "Read-only catalog of WearWisdomWell t-shirts: prices for every size, colors, shipping and exchange terms, and the Etsy link where each shirt is bought. No orders can be placed through this API; purchases happen on Etsy."},
+           "servers": [{"url": SITE}],
+           "paths": {"/catalog.json": {"get": {"operationId": "listShirts", "summary": "Every shirt, with store shipping and exchange terms",
+                                               "responses": {"200": {"description": "Catalog", "content": {"application/json": {"schema": {"type": "object", "properties": {"store": {"type": "object"}, "products": {"type": "array", "items": prod_schema}}}}}}}}},
+                     "/catalog/{id}.json": {"get": {"operationId": "getShirt", "summary": "One shirt by id (the slug in its product-page URL)",
+                                                    "parameters": [{"name": "id", "in": "path", "required": True, "schema": {"type": "string", "enum": [r["id"] for r in recs]}}],
+                                                    "responses": {"200": {"description": "One shirt", "content": {"application/json": {"schema": {"type": "object", "properties": {"store": {"type": "object"}, "product": prod_schema}}}}},
+                                                                  "404": {"description": "No such shirt"}}}}}}
+    (DIST / ".well-known").mkdir(exist_ok=True)
+    (DIST / ".well-known" / "openapi.json").write_text(json.dumps(api, ensure_ascii=False, indent=1))
+    (DIST / "openapi.json").write_text(json.dumps(api, ensure_ascii=False, indent=1))
+    lines = ["# WearWisdomWell", "",
+             "> Understated graphic t-shirts on faith, country and dry wit, from a family-owned shop founded by an octogenarian entrepreneur. "
+             "Browse on wearwisdomwell.com; every purchase happens on our Etsy shop.", "",
+             f"- Shipping: {STORE_FACTS['shipping_us']} {STORE_FACTS['production_time']}",
+             f"- Exchanges: {STORE_FACTS['exchanges']}",
+             f"- Checkout: {STORE_FACTS['checkout']}",
+             f"- Questions before buying: {STORE_FACTS['ask_a_question']} or {EMAIL}",
+             f"- Machine-readable catalog: {SITE}/catalog.json (OpenAPI: {SITE}/.well-known/openapi.json)", "",
+             "## Gift guides", f"- [Find his shirt, a three-question gift finder]({SITE}/find-his-shirt/)"]
+    lines += [f"- [{g['title']}]({SITE}/gifts/{g['slug']}/): {g['desc']}" for g in GIFT_PAGES]
+    lines += ["", "## Shirts"]
+    lines += [f"- [{p['name']}]({SITE}/shop/{p['slug']}/): {p['blurb']} {price_words(p)}. Sizes {p['sizes']}. Buy: {etsy(p)}" for p in PRODUCTS]
+    lines += ["", "## Policies", f"- [Shipping and returns]({SITE}/shipping-returns/)", f"- [About the shop]({SITE}/about/)", f"- [Contact]({SITE}/contact/)"]
+    (DIST / "llms.txt").write_text("\n".join(lines) + "\n")
 
 def main():
     if DIST.exists():
@@ -522,8 +713,9 @@ def main():
     DIST.mkdir()
     build_assets()
     build_home(); build_shop(); build_collections(); build_products(); build_blog(); build_info(); build_finder(); build_gift_card()
+    gift_paths = build_gifts(); build_feed()
     paths = (["/", "/shop/"] + [f"/shop/{c['slug']}/" for c in COLLECTIONS] + [f"/shop/{p['slug']}/" for p in PRODUCTS]
-             + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/find-his-shirt/", "/gift-on-its-way/", "/about/", "/shipping-returns/", "/contact/"])
+             + ["/blog/"] + [f"/blog/{x['slug']}/" for x in POSTS] + ["/find-his-shirt/", "/gift-on-its-way/", "/about/", "/shipping-returns/", "/contact/"] + gift_paths)
     build_meta(paths)
     print(f"built {len(paths)} pages into {DIST}")
 
