@@ -399,20 +399,13 @@ def build_contact():
 <p><label for="q-name">Your name</label><input id="q-name" name="name" autocomplete="name"></p>
 <p><label for="q-email">Your email <span class="req">(required)</span></label><input id="q-email" type="email" name="email" autocomplete="email" required></p>
 </div>
-<fieldset class="q"><legend>How should we reply?</legend>
-<label class="opt"><input type="radio" name="reply" value="email" checked> By email, usually within a day</label>
-<label class="opt"><input type="radio" name="reply" value="call-weekday-morning"> A call, weekday mornings 9–11 a.m. Central</label>
-<label class="opt"><input type="radio" name="reply" value="call-weekday-afternoon"> A call, weekday afternoons 2–4 p.m. Central</label>
-</fieldset>
-<p id="q-phone-row" hidden><label for="q-phone">Phone number for the call</label><input id="q-phone" type="tel" name="phone" autocomplete="tel"></p>
+<p class="small">We reply by email, usually within a day.</p>
 <p><button class="btn" type="submit">Send the question</button></p>
 <p class="small">We use your details only to answer this question. Nothing is bought or reserved by sending it; orders are placed on Etsy.</p>
 </form>
 <script>
 (function(){{const f=document.querySelector('form.ask');const q=new URLSearchParams(location.search).get('shirt');
 if(q){{const o=f.querySelector('#q-shirt option[value="'+q.replace(/[^a-z0-9-]/g,'')+'"]');if(o)o.selected=true;}}
-const row=document.getElementById('q-phone-row'),ph=document.getElementById('q-phone');
-f.addEventListener('change',()=>{{const call=f.querySelector('input[name=reply]:checked').value!=='email';row.hidden=!call;ph.required=call;}});
 f.addEventListener('submit',()=>{{if(window.gtag)gtag('event','generate_lead',{{form:'pre-purchase-question',shirt:f.shirt.value,transport_type:'beacon'}});}});}})();
 </script>"""
     ld = [{"@context": "https://schema.org", "@type": "ContactPage", "name": "Contact WearWisdomWell", "url": SITE + "/contact/",
@@ -423,7 +416,7 @@ f.addEventListener('submit',()=>{{if(window.gtag)gtag('event','generate_lead',{{
          body, ld=ld, crumbs=[("Home", "/"), ("Contact", "/contact/")])
     page("/contact/thanks/", "Question received | WearWisdomWell", "Your question reached WearWisdomWell.", """
 <h1>Thank you. Your question is in.</h1>
-<p class="lede">We usually reply within a day, by email or at the call time you chose.</p>
+<p class="lede">We usually reply by email within a day.</p>
 <p><a class="btn" href="/shop/">Back to the shirts</a> <a class="btn ghost" href="/gifts/">Gift guides</a></p>""",
          crumbs=[("Home", "/"), ("Contact", "/contact/"), ("Thank you", "/contact/thanks/")])
 
